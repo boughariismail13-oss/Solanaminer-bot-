@@ -1,760 +1,100 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SolanaCloud | منصة التعدين السحابي الاحترافية</title>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <link rel="stylesheet" href="https://cloudflare.com">
-    <style>
-        :root {
-            --bg-dark: #0b0e14;
-            --bg-card: #151923;
-            --bg-hover: #1e2433;
-            --sol-purple: #9945FF;
-            --sol-green: #14F195;
-            --text-main: #ffffff;
-            --text-muted: #94a3b8;
-            --border-color: rgba(153, 69, 255, 0.2);
-            --gradient: linear-gradient(135deg, #9945FF 0%, #14F195 100%);
-        }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* القائمة الجانبية */
-        .sidebar {
-            width: 260px;
-            background-color: var(--bg-card);
-            border-left: 1px solid var(--border-color);
-            padding: 25px 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: 0.3s;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 22px;
-            font-weight: 900;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 40px;
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .nav-item {
-            padding: 12px 15px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--text-muted);
-            font-weight: 600;
-            transition: 0.3s;
-        }
-
-        .nav-item:hover, .nav-item.active {
-            background: rgba(153, 69, 255, 0.15);
-            color: var(--text-main);
-            border-right: 4px solid var(--sol-green);
-        }
-
-        .nav-item i {
-            width: 20px;
-            text-align: center;
-            color: var(--sol-purple);
-        }
-
-        .nav-item.active i {
-            color: var(--sol-green);
-        }
-
-        /* المحتوى الرئيسي */
-        .main-content {
-            flex: 1;
-            padding: 25px 35px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* الشريط العلوي */
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: var(--bg-card);
-            padding: 15px 25px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: var(--gradient);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: #000;
-        }
-
-        .btn-connect {
-            background: var(--gradient);
-            color: #000;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: 0.3s;
-        }
-
-        .btn-connect:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-        }
-
-        /* الأقسام */
-        .section {
-            display: none;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* بطاقات الإحصائيات */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background-color: var(--bg-card);
-            padding: 22px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .stat-card h4 {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .stat-card .value {
-            font-size: 26px;
-            font-weight: 900;
-            color: var(--text-main);
-        }
-
-        .stat-card .sub {
-            font-size: 12px;
-            color: var(--sol-green);
-            margin-top: 5px;
-        }
-
-        /* منصة التعدين الحية */
-        .miner-box {
-            background: linear-gradient(145deg, #151923, #1a1528);
-            border: 1px solid var(--sol-purple);
-            border-radius: 20px;
-            padding: 35px;
-            text-align: center;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(153, 69, 255, 0.1);
-        }
-
-        .miner-circle {
-            width: 160px;
-            height: 160px;
-            margin: 0 auto 20px;
-            border-radius: 50%;
-            border: 4px solid var(--sol-purple);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            box-shadow: 0 0 25px rgba(20, 241, 149, 0.2);
-        }
-
-        .miner-circle.mining {
-            animation: pulseGlow 2s infinite;
-            border-color: var(--sol-green);
-        }
-
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 15px rgba(20, 241, 149, 0.2); }
-            50% { box-shadow: 0 0 35px rgba(20, 241, 149, 0.6); }
-            100% { box-shadow: 0 0 15px rgba(20, 241, 149, 0.2); }
-        }
-
-        .live-balance {
-            font-size: 36px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            margin: 15px 0;
-            font-family: monospace;
-            color: var(--sol-green);
-        }
-
-        .btn-action {
-            background: var(--gradient);
-            color: #000;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 800;
-            cursor: pointer;
-            margin: 5px;
-            transition: 0.3s;
-        }
-
-        .btn-action.secondary {
-            background: transparent;
-            border: 1px solid var(--sol-purple);
-            color: var(--text-main);
-        }
-
-        .btn-action:hover {
-            transform: scale(1.03);
-        }
-
-        /* الخطط والمهام */
-        .grid-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card.featured {
-            border: 2px solid var(--sol-green);
-            position: relative;
-        }
-
-        .badge {
-            position: absolute;
-            top: -12px;
-            left: 20px;
-            background: var(--sol-green);
-            color: #000;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .card ul {
-            list-style: none;
-            margin: 15px 0;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .card ul li {
-            margin-bottom: 8px;
-        }
-
-        .card ul li i {
-            color: var(--sol-green);
-            margin-left: 8px;
-        }
-
-        /* المدخلات */
-        .input-group {
-            margin-bottom: 15px;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 12px 15px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            outline: none;
-        }
-
-        .input-group input:focus {
-            border-color: var(--sol-purple);
-        }
-
-        /* الإشعارات المنبثقة */
-        .toast {
-            position: fixed;
-            bottom: 25px;
-            left: 25px;
-            background: var(--bg-card);
-            border-right: 4px solid var(--sol-green);
-            color: #fff;
-            padding: 15px 25px;
-            border-radius: 10px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
-            display: none;
-            z-index: 1000;
-        }
-
-        /* التجاوب مع الجوال */
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
-            .sidebar {
-                width: 100%;
-                flex-direction: row;
-                overflow-x: auto;
-                padding: 15px;
-                border-left: none;
-                border-bottom: 1px solid var(--border-color);
-            }
-            .logo { margin-bottom: 0; font-size: 18px; }
-            .nav-links { flex-direction: row; }
-            .nav-item span { display: none; }
-            .main-content { padding: 15px; }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- القائمة الجانبية -->
-    <aside class="sidebar">
-        <div>
-            <div class="logo">
-                <i class="fa-solid fa-bolt"></i> SolanaCloud
-            </div>
-            <ul class="nav-links">
-                <li class="nav-item active" onclick="switchTab('dashboard', this)">
-                    <i class="fa-solid fa-gauge-high"></i> <span>لوحة التعدين</span>
-                </li>
-                <li class="nav-item" onclick="switchTab('plans', this)">
-                    <i class="fa-solid fa-server"></i> <span>خطط الطاقة</span>
-                </li>
-                <li class="nav-item" onclick="switchTab('tasks', this)">
-                    <i class="fa-solid fa-list-check"></i> <span>المهام والمكافآت</span>
-                </li>
-                <li class="nav-item" onclick="switchTab('referrals', this)">
-                    <i class="fa-solid fa-users"></i> <span>الإحالات</span>
-                </li>
-                <li class="nav-item" onclick="switchTab('wallet', this)">
-                    <i class="fa-solid fa-wallet"></i> <span>المحفظة والسحب</span>
-                </li>
-            </ul>
-        </div>
-        <div style="font-size: 12px; color: var(--text-muted); text-align: center;" class="hide-mobile">
-            حالة الخادم: <span style="color: var(--sol-green);">● متصل (99.9%)</span>
-        </div>
-    </aside>
-
-    <!-- المحتوى الرئيسي -->
-    <main class="main-content">
-        <!-- الشريط العلوي -->
-        <header class="topbar">
-            <div class="user-info">
-                <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
-                <div>
-                    <div style="font-weight: 700;" id="display-username">معدّن سولانا #4821</div>
-                    <div style="font-size: 12px; color: var(--text-muted);">الخطة الحالية: <span id="current-plan" style="color: var(--sol-green);">مجانية (100 GH/s)</span></div>
-                </div>
-            </div>
-            <button class="btn-connect" id="connect-wallet-btn" onclick="connectWallet()">
-                <i class="fa-solid fa-link"></i> ربط محفظة Phantom
-            </button>
-        </header>
-
-        <!-- 1. قسم لوحة التعدين -->
-        <section id="dashboard" class="section active">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h4>الرصيد القابل للسحب</h4>
-                    <div class="value"><span id="main-balance">0.025000</span> SOL</div>
-                    <div class="sub">≈ $<span id="usd-value">3.75</span> USD</div>
-                </div>
-                <div class="stat-card">
-                    <h4>قوة التعدين النشطة</h4>
-                    <div class="value"><span id="hashrate">100</span> GH/s</div>
-                    <div class="sub">تعدين سحابي مستمر</div>
-                </div>
-                <div class="stat-card">
-                    <h4>الربح اليومي المتوقع</h4>
-                    <div class="value"><span id="daily-profit">0.0050</span> SOL</div>
-                    <div class="sub">+5% مكافأة ولاء</div>
-                </div>
-                <div class="stat-card">
-                    <h4>نقاط المهام</h4>
-                    <div class="value"><span id="points-balance">50</span> PTS</div>
-                    <div class="sub">قابلة للتحويل لسرعة تعدين</div>
-                </div>
-            </div>
-
-            <div class="miner-box">
-                <div class="miner-circle mining" id="miner-visual">
-                    <i class="fa-solid fa-microchip" style="font-size: 36px; color: var(--sol-green); margin-bottom: 5px;"></i>
-                    <span id="miner-status-text" style="font-size: 13px; font-weight: bold;">جاري التعدين...</span>
-                </div>
-                <p style="color: var(--text-muted);">الأرباح غير المجمعة حالياً</p>
-                <div class="live-balance" id="unclaimed-sol">0.00000000</div>
-                <div>
-                    <button class="btn-action" onclick="claimMined()">
-                        <i class="fa-solid fa-download"></i> جمع الأرباح إلى الرصيد
-                    </button>
-                    <button class="btn-action secondary" id="toggle-mine-btn" onclick="toggleMining()">
-                        <i class="fa-solid fa-pause"></i> إيقاف مؤقت
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. قسم خطط التعدين -->
-        <section id="plans" class="section">
-            <h2 style="margin-bottom: 20px;">ترقية قوة التعدين السحابي</h2>
-            <div class="grid-cards">
-                <div class="card">
-                    <div>
-                        <h3>الخطة المبتدئة</h3>
-                        <h2 style="color: var(--sol-purple); margin: 10px 0;">0.2 SOL</h2>
-                        <ul>
-                            <li><i class="fa-solid fa-check"></i> قوة تعدين: <strong>500 GH/s</strong></li>
-                            <li><i class="fa-solid fa-check"></i> ربح يومي: 0.025 SOL</li>
-                            <li><i class="fa-solid fa-check"></i> مدة العقد: 30 يوم</li>
-                            <li><i class="fa-solid fa-check"></i> سحب فوري بدون رسوم</li>
-                        </ul>
-                    </div>
-                    <button class="btn-action" style="width: 100%;" onclick="buyPlan('المبتدئة', 500, 0.025)">شراء الخطة</button>
-                </div>
-
-                <div class="card featured">
-                    <span class="badge">الأكثر طلباً</span>
-                    <div>
-                        <h3>الخطة الاحترافية</h3>
-                        <h2 style="color: var(--sol-green); margin: 10px 0;">1.0 SOL</h2>
-                        <ul>
-                            <li><i class="fa-solid fa-check"></i> قوة تعدين: <strong>3,000 GH/s</strong></li>
-                            <li><i class="fa-solid fa-check"></i> ربح يومي: 0.15 SOL</li>
-                            <li><i class="fa-solid fa-check"></i> مدة العقد: 45 يوم</li>
-                            <li><i class="fa-solid fa-check"></i> أولوية في السحب + دعم VIP</li>
-                        </ul>
-                    </div>
-                    <button class="btn-action" style="width: 100%;" onclick="buyPlan('الاحترافية', 3000, 0.15)">شراء الخطة</button>
-                </div>
-
-                <div class="card">
-                    <div>
-                        <h3>خطة الحيتان (VIP)</h3>
-                        <h2 style="color: var(--sol-purple); margin: 10px 0;">5.0 SOL</h2>
-                        <ul>
-                            <li><i class="fa-solid fa-check"></i> قوة تعدين: <strong>18,000 GH/s</strong></li>
-                            <li><i class="fa-solid fa-check"></i> ربح يومي: 0.90 SOL</li>
-                            <li><i class="fa-solid fa-check"></i> مدة العقد: 60 يوم</li>
-                            <li><i class="fa-solid fa-check"></i> مضاعفة نقاط المهام 2x</li>
-                        </ul>
-                    </div>
-                    <button class="btn-action" style="width: 100%;" onclick="buyPlan('VIP', 18000, 0.90)">شراء الخطة</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. قسم المهام والإعلانات -->
-        <section id="tasks" class="section">
-            <h2 style="margin-bottom: 20px;">أكمل المهام لزيادة سرعة التعدين مجاناً</h2>
-            <div class="grid-cards">
-                <div class="card">
-                    <div>
-                        <h3><i class="fa-solid fa-rectangle-ad" style="color: var(--sol-green);"></i> مشاهدة إعلان ممول</h3>
-                        <p style="color: var(--text-muted); margin: 10px 0; font-size: 14px;">شاهد الإعلان لمدة 10 ثوانٍ واحصل على 10 نقاط + 5 GH/s إضافية.</p>
-                    </div>
-                    <button class="btn-action" id="ad-btn" onclick="watchAd()">مشاهدة الإعلان (10 ثواني)</button>
-                </div>
-
-                <div class="card">
-                    <div>
-                        <h3><i class="fa-brands fa-telegram" style="color: #2AABEE;"></i> الانضمام لقناة التلغرام</h3>
-                        <p style="color: var(--text-muted); margin: 10px 0; font-size: 14px;">اشترك في قناتنا الرسمية لمتابعة أخبار السحوبات واحصل على 10 نقاط.</p>
-                    </div>
-                    <button class="btn-action secondary" onclick="completeSocialTask(this)">تنفيذ المهمة (+10 نقاط)</button>
-                </div>
-
-                <div class="card">
-                    <div>
-                        <h3><i class="fa-brands fa-youtube" style="color: #FF0000;"></i> الاشتراك في قناة يوتيوب</h3>
-                        <p style="color: var(--text-muted); margin: 10px 0; font-size: 14px;">اشترك في القناة وفعّل الجرس للحصول على مكافأة فورية 10 نقاط.</p>
-                    </div>
-                    <button class="btn-action secondary" onclick="completeSocialTask(this)">تنفيذ المهمة (+10 نقاط)</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. قسم الإحالات -->
-        <section id="referrals" class="section">
-            <div class="card" style="max-width: 700px;">
-                <h3><i class="fa-solid fa-gift" style="color: var(--sol-green);"></i> ادعُ أصدقاءك واربح 15% من تعدينهم</h3>
-                <p style="color: var(--text-muted); margin: 15px 0;">شارك رابط الإحالة الخاص بك. ستحصل على <strong>50 GH/s</strong> مجاناً لكل صديق يسجل عبر رابطك، بالإضافة إلى 15% عمولة على ترقياته.</p>
-                <div class="input-group" style="display: flex; gap: 10px;">
-                    <input type="text" id="ref-link" value="https://example.com" readonly>
-                    <button class="btn-action" style="margin: 0;" onclick="copyRefLink()">نسخ</button>
-                </div>
-                <div style="margin-top: 15px; display: flex; gap: 30px;">
-                    <div>عدد الإحالات: <strong style="color: var(--sol-green);">0</strong></div>
-                    <div>أرباح الإحالات: <strong style="color: var(--sol-green);">0.000 SOL</strong></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. قسم المحفظة والسحب -->
-        <section id="wallet" class="section">
-            <div class="grid-cards">
-                <div class="card">
-                    <h3>سحب أرباح Solana (SOL)</h3>
-                    <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">الحد الأدنى للسحب: 0.05 SOL | شبكة السحب: Solana Mainnet</p>
-                    <div class="input-group">
-                        <label>عنوان محفظة Solana الخاصة بك</label>
-                        <input type="text" id="withdraw-address" placeholder="مثال: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU">
-                    </div>
-                    <div class="input-group">
-                        <label>المبلغ المراد سحبه (SOL)</label>
-                        <input type="number" id="withdraw-amount" step="0.01" placeholder="0.05">
-                    </div>
-                    <button class="btn-action" style="width: 100%;" onclick="processWithdraw()">تأكيد طلب السحب</button>
-                </div>
-
-                <div class="card">
-                    <h3>سجل المعاملات الأخيرة</h3>
-                    <div id="tx-history" style="margin-top: 15px; color: var(--text-muted); font-size: 14px;">
-                        <p style="padding: 10px; border-bottom: 1px solid var(--border-color);">
-                            <span style="color: var(--sol-green);">+0.025 SOL</span> - مكافأة التسجيل الترحيبية
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- رسالة تنبيه -->
-    <div class="toast" id="toast-msg"></div>
-
-    <script>
-        // المتغيرات الأساسية
-        let isMining = true;
-        let mainBalance = 0.025000;
-        let unclaimedSol = 0.00000000;
-        let hashrate = 100;
-        let points = 50;
-        const solPrice = 150; // سعر تقريبي للدولار
-
-        // التنقل بين الأقسام
-        function switchTab(tabId, element) {
-            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            element.classList.add('active');
-        }
-
-        // إظهار الإشعارات
-        function showToast(message) {
-            const toast = document.getElementById('toast-msg');
-            toast.innerText = message;
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 3500);
-        }
-
-        // حلقة التعدين الحية
-        setInterval(() => {
-            if (isMining) {
-                // سرعة التعدين تعتمد على قوة الهاش
-                let increment = (hashrate / 100) * 0.00000125;
-                unclaimedSol += increment;
-                document.getElementById('unclaimed-sol').innerText = unclaimedSol.toFixed(8);
-            }
-        }, 1000);
-
-        // جمع الأرباح
-        function claimMined() {
-            if (unclaimedSol < 0.000001) {
-                showToast("الرصيد غير المجمع قليل جداً حالياً!");
-                return;
-            }
-            mainBalance += unclaimedSol;
-            unclaimedSol = 0;
-            updateUI();
-            showToast("تم تحويل الأرباح بنجاح إلى رصيدك الرئيسي!");
-        }
-
-        // تشغيل / إيقاف التعدين
-        function toggleMining() {
-            isMining = !isMining;
-            const visual = document.getElementById('miner-visual');
-            const statusText = document.getElementById('miner-status-text');
-            const btn = document.getElementById('toggle-mine-btn');
-
-            if (isMining) {
-                visual.classList.add('mining');
-                statusText.innerText = "جاري التعدين...";
-                btn.innerHTML = '<i class="fa-solid fa-pause"></i> إيقاف مؤقت';
-            } else {
-                visual.classList.remove('mining');
-                statusText.innerText = "متوقف مؤقتاً";
-                btn.innerHTML = '<i class="fa-solid fa-play"></i> استئناف التعدين';
-            }
-        }
-
-        // ربط المحفظة (محاكاة)
-        function connectWallet() {
-            const btn = document.getElementById('connect-wallet-btn');
-            const fakeAddress = "7xKX...gAsU";
-            btn.innerHTML = `<i class="fa-solid fa-check-circle"></i> ${fakeAddress}`;
-            document.getElementById('withdraw-address').value = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
-            showToast("تم ربط محفظة Phantom بنجاح!");
-        }
-
-        // شراء خطة تعدين
-        function buyPlan(planName, addedHash, daily) {
-            hashrate += addedHash;
-            document.getElementById('current-plan').innerText = `${planName} (${hashrate} GH/s)`;
-            document.getElementById('daily-profit').innerText = daily.toFixed(4);
-            updateUI();
-            showToast(`تم تفعيل الخطة ${planName} بنجاح! زادت سرعتك بمقدار ${addedHash} GH/s`);
-        }
-
-        // مهمة مشاهدة الإعلان بعداد تنازلي
-        function watchAd() {
-            const btn = document.getElementById('ad-btn');
-            btn.disabled = true;
-            let seconds = 10;
-            const timer = setInterval(() => {
-                btn.innerText = `جاري المشاهدة... (${seconds}ث)`;
-                seconds--;
-                if (seconds < 0) {
-                    clearInterval(timer);
-                    btn.disabled = false;
-                    btn.innerText = "مشاهدة الإعلان (10 ثواني)";
-                    points += 10;
-                    hashrate += 5;
-                    updateUI();
-                    showToast("تهانينا! حصلت على 10 نقاط + 5 GH/s سرعة إضافية.");
-                }
-            }, 1000);
-        }
-
-        // مهام التواصل الاجتماعي
-        function completeSocialTask(btn) {
-            if (btn.disabled) return;
-            btn.disabled = true;
-            btn.innerText = "تمت المهمة ✓";
-            points += 10;
-            updateUI();
-            showToast("تم التحقق من المهمة وإضافة 10 نقاط لحسابك!");
-        }
-
-        // نسخ رابط الإحالة
-        function copyRefLink() {
-            const copyText = document.getElementById("ref-link");
-            copyText.select();
-            navigator.clipboard.writeText(copyText.value);
-            showToast("تم نسخ رابط الإحالة إلى الحافظة!");
-        }
-
-        // معالجة السحب
-        function processWithdraw() {
-            const address = document.getElementById('withdraw-address').value;
-            const amount = parseFloat(document.getElementById('withdraw-amount').value);
-
-            if (!address || address.length < 20) {
-                showToast("يرجى إدخال عنوان محفظة Solana صحيح.");
-                return;
-            }
-            if (isNaN(amount) || amount < 0.05) {
-                showToast("الحد الأدنى للسحب هو 0.05 SOL.");
-                return;
-            }
-            if (amount > mainBalance) {
-                showToast("رصيدك الحالي غير كافٍ لإتمام السحب.");
-                return;
-            }
-
-            mainBalance -= amount;
-            updateUI();
-            
-            const history = document.getElementById('tx-history');
-            history.innerHTML = `
-                <p style="padding: 10px; border-bottom: 1px solid var(--border-color);">
-                    <span style="color: #ff4d4d;">-${amount.toFixed(4)} SOL</span> - قيد المعالجة إلى ${address.substring(0,6)}...
-                </p>
-            ` + history.innerHTML;
-
-            showToast("تم إرسال طلب السحب بنجاح! سيصل خلال دقائق.");
-        }
-
-        // تحديث الواجهة
-        function updateUI() {
-            document.getElementById('main-balance').innerText = mainBalance.toFixed(6);
-            document.getElementById('usd-value').innerText = (mainBalance * solPrice).toFixed(2);
-            document.getElementById('hashrate').innerText = hashrate;
-            document.getElementById('points-balance').innerText = points;
-        }
-    </script>
-</body>
-</html>
+const tg = window.Telegram.WebApp;
+tg.expand();// Load Saved State
+let balance = parseFloat(localStorage.getItem('sol_balance')) || 17.0340;
+let rate = parseFloat(localStorage.getItem('sol_rate')) || 0.0004;
+let energy = 100;
+let soundOn = true;// Set Telegram User Info
+if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+const u = tg.initDataUnsafe.user;
+document.getElementById('username').innerText = u.first_name || 'Miner';
+document.getElementById('userId').innerText = u.id;
+document.getElementById('refCode').innerText = u.id;
+document.getElementById('refLink').innerText =
+https://t.me{u.id}
+;
+}function updateUI() {
+document.getElementById('balance').innerText = balance.toFixed(4);
+document.getElementById('profileBalance').innerText = balance.toFixed(4);
+document.getElementById('usdValue').innerText = '$' + (balance * 0.14).toFixed(2);
+document.getElementById('miningRate').innerText =
++${rate.toFixed(4)} SOL
+;
+document.getElementById('energyFill').style.width = energy + '%';
+localStorage.setItem('sol_balance', balance);
+localStorage.setItem('sol_rate', rate);
+}// Auto Mining Loop
+setInterval(() => {
+balance += rate / 10;
+if (energy < 100) energy = Math.min(100, energy + 0.5);
+updateUI();
+}, 1000);function tapCoin() {
+if (energy >= 2) {
+balance += rate * 2;
+energy -= 2;
+if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+updateUI();
+} else {
+showToast('Recharging energy...');
+}
+}function claimMining() {
+const bonus = rate * 10;
+balance += bonus;
+if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+showToast(
+Claimed +${bonus.toFixed(4)} SOL!
+);
+updateUI();
+}function completeTask(btn, reward) {
+if (btn.classList.contains('done')) return;
+btn.innerText = 'Checking...';
+setTimeout(() => {
+balance += reward;
+btn.innerText = 'Done ✓';
+btn.classList.add('done');
+showToast(
++${reward} SOL Added!
+);
+updateUI();
+}, 1500);
+}function buyUpgrade(cost, addRate) {
+if (balance >= cost) {
+balance -= cost;
+rate += addRate;
+showToast('Miner Upgraded!');
+updateUI();
+} else {
+showToast('Not enough SOL!');
+}
+}function claimTeam() {
+balance += 0.5836;
+showToast('+0.5836 SOL Claimed!');
+updateUI();
+}function verifyAccount(btn) {
+document.getElementById('verifyStatus').innerText = 'Verified ✓';
+document.getElementById('verifyStatus').style.color = '#34d399';
+btn.innerText = 'Done';
+btn.classList.add('done');
+showToast('Account Verified!');
+}function toggleSound() {
+soundOn = !soundOn;
+document.getElementById('soundText').innerText = soundOn ? 'On — tap to mute' : 'Muted — tap to unmute';
+}function connectWallet() {
+showToast('TON Wallet Connected');
+}function copyText(text) {
+navigator.clipboard.writeText(text);
+showToast('Copied to clipboard!');
+}function switchTab(tabName, navEl) {
+document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+document.getElementById('page-' + tabName).classList.add('active');
+if (navEl) {
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+navEl.classList.add('active');
+}
+}function showToast(msg) {
+const t = document.getElementById('toast');
+t.innerText = msg;
+t.style.display = 'block';
+setTimeout(() => { t.style.display = 'none'; }, 2200);
+}updateUI();
+---
