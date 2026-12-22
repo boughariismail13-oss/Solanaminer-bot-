@@ -1,51 +1,104 @@
-<!-- 1. MINE -->
-  <div id="page-mine" class="page active">
-    <div class="assets-box">
-      <div class="assets-label">ASSETS</div>
-      <div class="balance-frame">
-        <div class="balance-value"><span id="balance">17.0340</span> <span>| SOL</span></div>
-      </div>
-      <div class="rate-pill" id="miningRate">+0.0004 SOL</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Solana Miner</title>
+<script src="https://telegram.org"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  body{font-family:sans-serif;background:radial-gradient(circle at 50% 35%,#4a3308,#1c1202 60%,#080501);color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  .wrap{flex:1;overflow-y:auto;padding:14px 16px 95px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .lvl{background:linear-gradient(180deg,#ffd700,#996515);color:#1a1000;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px}
+  .on{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#34d399;font-size:10px;padding:2px 8px;border-radius:12px}
+  .wlt{background:#140f05;border:1px solid #ffd700;padding:6px 12px;border-radius:20px;font-size:12px;color:#fff3b0}
+  .pg{display:none}.pg.act{display:block}
+  .box{text-align:center;margin:8px auto 12px}
+  .bal{background:linear-gradient(180deg,#412d08,#191103);border:2px solid #ffd700;border-radius:18px;padding:10px 20px;margin:6px auto;max-width:280px;font-size:26px;font-weight:800}
+  .rate{display:inline-block;background:#065f46;border:1.5px solid #34d399;color:#6ee7b7;font-weight:800;font-size:16px;padding:5px 18px;border-radius:14px}
+  .stage{display:flex;justify-content:center;align-items:center;margin:20px 0}
+  .coin{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b3,#ffd700 35%,#b8860b 75%,#5c3d00);border:6px solid #ffe866;box-shadow:0 0 35px rgba(255,215,0,.65);display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;color:#6b4600;cursor:pointer}
+  .coin:active{transform:scale(.94)}
+  .ebar{width:100%;max-width:280px;height:14px;background:#000;border:1.5px solid #ffd700;border-radius:10px;margin:0 auto 14px;overflow:hidden}
+  .efill{height:100%;width:100%;background:linear-gradient(90deg,#b8860b,#ffd700,#fff3b0)}
+  .claim{width:100%;max-width:300px;display:block;margin:0 auto;padding:15px;border-radius:20px;border:2px solid #fff7cc;background:linear-gradient(180deg,#ffe66d,#f5b700,#b37400);color:#3d2600;font-size:24px;font-weight:900;cursor:pointer}
+  .card{background:linear-gradient(180deg,#2d2008,#140e03);border:1.5px solid #ffd700;border-radius:16px;padding:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+  .btn{background:linear-gradient(180deg,#ffe066,#d49b00);border:1px solid #fff3b0;color:#2b1a00;font-weight:800;font-size:12px;padding:8px 14px;border-radius:18px;cursor:pointer}
+  .nav{position:fixed;bottom:10px;left:12px;right:12px;background:#1a1204;border:1.5px solid #ffd700;border-radius:22px;display:flex;justify-content:space-around;padding:8px 4px}
+  .ni{display:flex;flex-direction:column;align-items:center;color:#b89f5d;font-size:11px;cursor:pointer;flex:1}
+  .ni.act{color:#ffd700;font-weight:700}
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#ffd700;color:#1a1000;font-weight:800;font-size:13px;padding:8px 18px;border-radius:20px;display:none;z-index:99}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<div class="wrap">
+  <div class="top">
+    <div><b id="uname" style="color:#fff3b0">Miner</b><br><span class="lvl">👑 Lvl 1</span> <span class="on">● ONLINE</span></div> <div class="rate" id="rt">+0.0004 SOL</div>
     </div>
-
-    <div class="coin-stage">
-      <div class="side-icons-left">
-        <div class="circle-btn" onclick="switchTab('miners')">💎</div>
-        <div class="circle-btn" onclick="showToast('Tap coin or CLAIM to earn SOL!')">?</div>
-      </div>
-      <div class="gold-coin" onclick="tapCoin()">
-        <div class="coin-text">SOL</div>
-      </div>
-      <div class="side-icons-right">
-        <div class="circle-btn" onclick="switchTab('friends')">↗</div>
-        <div class="circle-btn" onclick="switchTab('tasks')">🏆</div>
-      </div>
-    </div>
-
-    <div class="energy-wrapper">
-      <div class="bolt-icon">⚡</div>
-      <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
-    </div>
-
-    <button class="claim-btn" onclick="claimMining()">CLAIM</button>
+    <div class="stage"><div class="coin" onclick="tap()">SOL</div></div>
+    <div class="ebar"><div class="efill" id="ef"></div></div>
+    <button class="claim" onclick="clm()">CLAIM</button>
   </div>
 
-  <!-- 2. TASKS -->
-  <div id="page-tasks" class="page">
-    <div class="section-header">
-      <h2>Earn Rewards</h2>
-      <p>Rewards go directly to Pool Wallet</p>
-    </div>
-    <div class="gold-card">
-      <div class="card-left"><div class="card-icon">▶</div><div class="card-text"><h4>Watch Video</h4><p>Watch video to the end • <span class="reward-tag">+3 SOL</span></p></div></div>
-      <button class="action-btn" onclick="completeTask(this, 3)">Watch</button>
-    </div>
-    <div class="gold-card">
-      <div class="card-left"><div class="card-icon">📷</div><div class="card-text"><h4>Follow Instagram</h4><p><span class="reward-tag">+5 SOL</span></p></div></div>
-      <button class="action-btn" onclick="completeTask(this, 5)">Go</button>
-    </div>
-    <div class="gold-card">
-      <div class="card-left"><div class="card-icon">💬</div><div class="card-text"><h4>YouTube Subscribe</h4><p><span class="reward-tag">+2 SOL</span></p></div></div>
-      <button class="action-btn" onclick="completeTask(this, 2)">Go</button>
-    </div>
-    <div class="gold-card">
+  <div id="p-tasks" class="pg">
+    <h2 style="text-align:center;color:#fff3b0;margin-bottom:12px">Earn Rewards</h2>
+    <div class="card"><div><b>Watch Video</b><br><small style="color:#ffd700">+3 SOL</small></div><button class="btn" onclick="tsk(this,3)">Watch</button></div>
+    <div class="card"><div><b>Follow Instagram</b><br><small style="color:#ffd700">+5 SOL</small></div><button class="btn" onclick="tsk(this,5)">Go</button></div>
+    <div class="card"><div><b>YouTube Subscribe</b><br><small style="color:#ffd700">+2 SOL</small></div><button class="btn" onclick="tsk(this,2)">Go</button></div>
+    <div class="card"><div><b>X (Twitter) Retweet</b><br><small style="color:#ffd700">+1 SOL</small></div><button class="btn" onclick="tsk(this,1)">Go</button></div>
+  </div>
+
+  <div id="p-miners" class="pg">
+    <h2 style="text-align:center;color:#fff3b0;margin-bottom:12px">Miners Boost</h2>
+    <div class="card"><div><b>Starter Rig Lvl 2</b><br><small>+0.0010 SOL/s • Cost: 5 SOL</small></div><button class="btn" onclick="buy(5,0.001)">Buy</button></div>
+    <div class="card"><div><b>Pro Quantum Miner</b><br><small>+0.0050 SOL/s • Cost: 20 SOL</small></div><button class="btn" onclick="buy(20,0.005)">Buy</button></div>
+    <div class="card"><div><b>VIP Golden Server</b><br><small>+0.0200 SOL/s • Cost: 50 SOL</small></div><button class="btn" onclick="buy(50,0.02)">Buy</button></div>
+  </div>
+
+  <div id="p-friends" class="pg">
+    <h2 style="text-align:center;color:#fff3b0;margin-bottom:12px">Friends</h2>
+    <div class="card"><div><b>Your Invite Link</b><br><small id="rl">https://t.me</small></div><button class="btn" onclick="cpy()">Copy</button></div>
+    <div class="card"><div><b>Team Wallet</b><br><small style="color:#34d399">+0.5836 SOL ready</small></div><button class="btn" onclick="b+=0.5836;upd();msg('Claimed!')">Claim</button></div>
+  </div>
+
+  <div id="p-profile" class="pg">
+    <h2 style="text-align:center;color:#fff3b0;margin-bottom:12px">Profile</h2>
+    <div class="card"><div><b>Miner ID</b><br><small id="uid">086465442</small></div></div>
+    <div class="card"><div><b>Total Assets</b><br><small id="pbal">17.0340 SOL</small></div></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="ni act" onclick="tab('mine',this)">⛏<span>Mine</span></div>
+  <div class="ni" onclick="tab('tasks',this)">📋<span>Tasks</span></div>
+  <div class="ni" onclick="tab('miners',this)">⚡<span>Miners</span></div>
+  <div class="ni" onclick="tab('friends',this)">👥<span>Friends</span></div>
+  <div class="ni" onclick="tab('profile',this)">👤<span>Profile</span></div>
+</div>
+
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+let b=parseFloat(localStorage.getItem('sb'))17.0340,r=parseFloat(localStorage.getItem('sr'))0.0004,e=100;
+if(tg.initDataUnsafe&&tg.initDataUnsafe.user){const u=tg.initDataUnsafe.user;document.getElementById('uname').innerText=u.first_name||'Miner';document.getElementById('uid').innerText=u.id;document.getElementById('rl').innerText='https://t.me}
+function upd(){document.getElementById('bal').innerText=b.toFixed(4);document.getElementById('pbal').innerText=b.toFixed(4)+' SOL';document.getElementById('rt').innerText='+'+r.toFixed(4)+' SOL';document.getElementById('ef').style.width=e+'%';localStorage.setItem('sb',b);localStorage.setItem('sr',r)}
+setInterval(()=>{b+=r/10;if(e<100)e=Math.min(100,e+0.5);upd()},1000);
+function tap(){if(e>=2){b+=r*2;e-=2;upd()}else msg('Recharging...')}
+function clm(){const x=r*10;b+=x;msg('Claimed +'+x.toFixed(4)+' SOL');upd()}
+function tsk(btn,w){if(btn.disabled)return;btn.disabled=true;btn.innerText='Done';b+=w;msg('+'+w+' SOL Added');upd()}
+    
+    <div class="wlt" onclick="msg('Wallet Connected')">UQAn...UWIF ⌄</div>
+  </div>
+
+  <div id="p-mine" class="pg act">
+    <div class="box">
+      <div style="font-size:11px;letter-spacing:2px;color:#ffd700">ASSETS</div>
+      <div class="bal"><span id="bal">17.0340</span> <span style="color:#ffd700;font-size:18px">| SOL</span></div>function buy(c,a){if(b>=c){b-=c;r+=a;msg('Upgraded!');upd()}else msg('Not enough SOL')}
+function cpy(){navigator.clipboard.writeText(document.getElementById('rl').innerText);msg('Copied!')}
+function tab(n,el){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));document.getElementById('p-'+n).classList.add('act');document.querySelectorAll('.ni').forEach(i=>i.classList.remove('act'));el.classList.add('act')}
+function msg(t){const s=document.getElementById('toast');s.innerText=t;s.style.display='block';setTimeout(()=>s.style.display='none',2000)}
+upd();
+</script>
+</body>
+</html>
