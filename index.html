@@ -1,100 +1,51 @@
+<!-- 1. MINE -->
+  <div id="page-mine" class="page active">
+    <div class="assets-box">
+      <div class="assets-label">ASSETS</div>
+      <div class="balance-frame">
+        <div class="balance-value"><span id="balance">17.0340</span> <span>| SOL</span></div>
+      </div>
+      <div class="rate-pill" id="miningRate">+0.0004 SOL</div>
+    </div>
 
-const tg = window.Telegram.WebApp;
-tg.expand();// Load Saved State
-let balance = parseFloat(localStorage.getItem('sol_balance')) || 17.0340;
-let rate = parseFloat(localStorage.getItem('sol_rate')) || 0.0004;
-let energy = 100;
-let soundOn = true;// Set Telegram User Info
-if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-const u = tg.initDataUnsafe.user;
-document.getElementById('username').innerText = u.first_name || 'Miner';
-document.getElementById('userId').innerText = u.id;
-document.getElementById('refCode').innerText = u.id;
-document.getElementById('refLink').innerText =
-https://t.me{u.id}
-;
-}function updateUI() {
-document.getElementById('balance').innerText = balance.toFixed(4);
-document.getElementById('profileBalance').innerText = balance.toFixed(4);
-document.getElementById('usdValue').innerText = '$' + (balance * 0.14).toFixed(2);
-document.getElementById('miningRate').innerText =
-+${rate.toFixed(4)} SOL
-;
-document.getElementById('energyFill').style.width = energy + '%';
-localStorage.setItem('sol_balance', balance);
-localStorage.setItem('sol_rate', rate);
-}// Auto Mining Loop
-setInterval(() => {
-balance += rate / 10;
-if (energy < 100) energy = Math.min(100, energy + 0.5);
-updateUI();
-}, 1000);function tapCoin() {
-if (energy >= 2) {
-balance += rate * 2;
-energy -= 2;
-if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-updateUI();
-} else {
-showToast('Recharging energy...');
-}
-}function claimMining() {
-const bonus = rate * 10;
-balance += bonus;
-if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-showToast(
-Claimed +${bonus.toFixed(4)} SOL!
-);
-updateUI();
-}function completeTask(btn, reward) {
-if (btn.classList.contains('done')) return;
-btn.innerText = 'Checking...';
-setTimeout(() => {
-balance += reward;
-btn.innerText = 'Done ✓';
-btn.classList.add('done');
-showToast(
-+${reward} SOL Added!
-);
-updateUI();
-}, 1500);
-}function buyUpgrade(cost, addRate) {
-if (balance >= cost) {
-balance -= cost;
-rate += addRate;
-showToast('Miner Upgraded!');
-updateUI();
-} else {
-showToast('Not enough SOL!');
-}
-}function claimTeam() {
-balance += 0.5836;
-showToast('+0.5836 SOL Claimed!');
-updateUI();
-}function verifyAccount(btn) {
-document.getElementById('verifyStatus').innerText = 'Verified ✓';
-document.getElementById('verifyStatus').style.color = '#34d399';
-btn.innerText = 'Done';
-btn.classList.add('done');
-showToast('Account Verified!');
-}function toggleSound() {
-soundOn = !soundOn;
-document.getElementById('soundText').innerText = soundOn ? 'On — tap to mute' : 'Muted — tap to unmute';
-}function connectWallet() {
-showToast('TON Wallet Connected');
-}function copyText(text) {
-navigator.clipboard.writeText(text);
-showToast('Copied to clipboard!');
-}function switchTab(tabName, navEl) {
-document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-document.getElementById('page-' + tabName).classList.add('active');
-if (navEl) {
-document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-navEl.classList.add('active');
-}
-}function showToast(msg) {
-const t = document.getElementById('toast');
-t.innerText = msg;
-t.style.display = 'block';
-setTimeout(() => { t.style.display = 'none'; }, 2200);
-}updateUI();
----
+    <div class="coin-stage">
+      <div class="side-icons-left">
+        <div class="circle-btn" onclick="switchTab('miners')">💎</div>
+        <div class="circle-btn" onclick="showToast('Tap coin or CLAIM to earn SOL!')">?</div>
+      </div>
+      <div class="gold-coin" onclick="tapCoin()">
+        <div class="coin-text">SOL</div>
+      </div>
+      <div class="side-icons-right">
+        <div class="circle-btn" onclick="switchTab('friends')">↗</div>
+        <div class="circle-btn" onclick="switchTab('tasks')">🏆</div>
+      </div>
+    </div>
+
+    <div class="energy-wrapper">
+      <div class="bolt-icon">⚡</div>
+      <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+    </div>
+
+    <button class="claim-btn" onclick="claimMining()">CLAIM</button>
+  </div>
+
+  <!-- 2. TASKS -->
+  <div id="page-tasks" class="page">
+    <div class="section-header">
+      <h2>Earn Rewards</h2>
+      <p>Rewards go directly to Pool Wallet</p>
+    </div>
+    <div class="gold-card">
+      <div class="card-left"><div class="card-icon">▶</div><div class="card-text"><h4>Watch Video</h4><p>Watch video to the end • <span class="reward-tag">+3 SOL</span></p></div></div>
+      <button class="action-btn" onclick="completeTask(this, 3)">Watch</button>
+    </div>
+    <div class="gold-card">
+      <div class="card-left"><div class="card-icon">📷</div><div class="card-text"><h4>Follow Instagram</h4><p><span class="reward-tag">+5 SOL</span></p></div></div>
+      <button class="action-btn" onclick="completeTask(this, 5)">Go</button>
+    </div>
+    <div class="gold-card">
+      <div class="card-left"><div class="card-icon">💬</div><div class="card-text"><h4>YouTube Subscribe</h4><p><span class="reward-tag">+2 SOL</span></p></div></div>
+      <button class="action-btn" onclick="completeTask(this, 2)">Go</button>
+    </div>
+    <div class="gold-card">
